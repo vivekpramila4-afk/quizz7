@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Social Science Picture Quiz</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+   <header class="page-header">
+  <h1>Social Science Picture Quiz</h1>
+  <div class="student-info">
+    <label>
+      Name:
+      <input type="text" id="student-name" placeholder="Enter your name">
+    </label>
+    <label>
+      Class:
+      <input type="text" id="student-class" placeholder="Enter your class">
+    </label>
+  </div>
+</header>
+
+    <!-- History -->
+    <section class="section section-history">
+      <h2>Challenging History Riddles</h2>
+      <div id="history-container"></div>
+    </section>
+
+    <!-- Geography -->
+    <section class="section section-geography">
+      <h2>Difficult Geography Riddles</h2>
+      <div id="geography-container"></div>
+    </section>
+
+    <!-- Civics -->
+    <section class="section section-civics">
+      <h2>Advanced Civics &amp; Governance Riddles</h2>
+      <div id="civics-container"></div>
+    </section>
+
+    <!-- Code challenge -->
+    <section class="section section-code">
+      <h2>Super Challenge: Decode the Knowledge</h2>
+      <p class="instruction">Use A = 1, B = 2, ... Z = 26.</p>
+      <div id="code-container" class="code-row"></div>
+    </section>
+
+    <!-- Logical puzzles -->
+    <section class="section section-logic">
+      <h2>Extreme Logical Puzzles (Social Science Edition)</h2>
+      <div id="logic-container"></div>
+    </section>
+
+    <!-- Check answers -->
+   <section class="section section-check">
+  <button id="check-btn">Check Answers</button>
+  <button id="submit-btn">Submit &amp; Close</button>
+  <div id="score-output"></div>
+</section>
+  </div>
+
+  <!-- order is important: data first, then main logic -->
+  <script src="data.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

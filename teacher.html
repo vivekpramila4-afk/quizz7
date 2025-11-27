@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Teacher Dashboard – Social Science Quiz</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Extra styles just for the teacher dashboard */
+    body {
+      background: #eef2ff;
+    }
+    .page {
+      max-width: 900px;
+    }
+    .teacher-header {
+      margin-bottom: 16px;
+    }
+    .teacher-header h1 {
+      font-size: 24px;
+      color: #1e4f9c;
+      margin-bottom: 4px;
+    }
+    .teacher-header p {
+      font-size: 13px;
+      color: #444;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid rgba(0,0,0,0.15);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      background: #dde6ff;
+      font-weight: 600;
+    }
+    tbody tr:nth-child(even) {
+      background: #f7f9ff;
+    }
+    tbody tr:hover {
+      background: #e4f1ff;
+      cursor: pointer;
+    }
+    #answers-section {
+      margin-top: 20px;
+    }
+    #no-data {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #666;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-size: 11px;
+      color: #fff;
+    }
+    .badge-correct {
+      background: #2e8b57;
+    }
+    .badge-incorrect {
+      background: #c0392b;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="teacher-header">
+      <h1>Teacher Dashboard – Social Science Quiz</h1>
+      <p>Summary of all quiz attempts stored in this browser (localStorage “quizSubmissions”).</p>
+    </div>
+
+    <!-- Summary table of all submissions -->
+    <section class="section section-history">
+      <h2>Submissions</h2>
+      <div id="no-data" style="display:none;">No submissions found yet.</div>
+      <table id="submissions-table">
+       <table id="submissions-table">
+  <table id="submissions-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Student name</th>
+      <th>Class</th>
+      <th>Score</th>
+      <th>Submitted at</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+  <tbody></tbody>
+</table>
+
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- Detailed answers for selected submission -->
+    <section id="answers-section" class="section section-geography" style="display:none;">
+      <h2>Answers for: <span id="detail-student-name"></span> (<span id="detail-student-class"></span>)</h2>
+      <p id="detail-score"></p>
+      <table id="answers-table">
+        <thead>
+          <tr>
+            <th>Section</th>
+            <th>Q#</th>
+            <th>Your answer</th>
+            <th>Correct answer</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+
+ <script>
+  const STORAGE_KEY = "quizSubmissions";
+
+  function loadSubmissions() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    try {
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveSubmissions(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  function renderSubmissions() {
+    const submissions = loadSubmissions();
+    const tbody = document.querySelector("#submissions-table tbody");
+    const noData = document.getElementById("no-data");
+    tbody.innerHTML = "";
+
+    if (!submissions.length) {
+      if (noData) noData.style.display = "block";
+      return;
+    }
+    if (noData) noData.style.display = "none";
+
+    submissions.forEach((sub, index) => {
+      const tr = document.createElement("tr");
+      tr.dataset.index = index;
+
+      const tdIndex = document.createElement("td");
+      tdIndex.textContent = index + 1;
+
+      const tdName = document.createElement("td");
+      tdName.textContent = sub.studentName || "(no name)";
+
+      const tdClass = document.createElement("td");
+      tdClass.textContent = sub.studentClass || "";
+
+      const tdScore = document.createElement("td");
+      if (sub.score && typeof sub.score.correct === "number") {
+        tdScore.textContent = `${sub.score.correct} / ${sub.score.total}`;
+      } else {
+        tdScore.textContent = "-";
+      }
+
+      const tdTime = document.createElement("td");
+      const date = sub.timestamp ? new Date(sub.timestamp) : null;
+      tdTime.textContent = date ? date.toLocaleString() : "-";
+
+      const tdActions = document.createElement("td");
+
+      const btnEdit = document.createElement("button");
+      btnEdit.textContent = "Edit";
+      btnEdit.type = "button";
+
+      const btnDelete = document.createElement("button");
+      btnDelete.textContent = "Delete";
+      btnDelete.type = "button";
+
+      tdActions.appendChild(btnEdit);
+      tdActions.appendChild(btnDelete);
+
+      tr.appendChild(tdIndex);
+      tr.appendChild(tdName);
+      tr.appendChild(tdClass);
+      tr.appendChild(tdScore);
+      tr.appendChild(tdTime);
+      tr.appendChild(tdActions);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function editSubmission(index) {
+    const submissions = loadSubmissions();
+    const sub = submissions[index];
+    if (!sub) return;
+
+    const newName = prompt("Edit student name:", sub.studentName || "");
+    if (newName === null) return; // cancelled
+
+    const newClass = prompt("Edit class:", sub.studentClass || "");
+    if (newClass === null) return;
+
+    const currentScore = sub.score || { correct: 0, total: 0 };
+    const newCorrect = prompt(
+      "Edit correct answers:",
+      String(currentScore.correct ?? 0)
+    );
+    if (newCorrect === null) return;
+
+    const newTotal = prompt(
+      "Edit total questions:",
+      String(currentScore.total ?? 0)
+    );
+    if (newTotal === null) return;
+
+    sub.studentName = newName.trim();
+    sub.studentClass = newClass.trim();
+    sub.score = {
+      correct: Number(newCorrect) || 0,
+      total: Number(newTotal) || 0
+    };
+
+    submissions[index] = sub;
+    saveSubmissions(submissions);
+    renderSubmissions();
+  }
+
+  function deleteSubmission(index) {
+    const submissions = loadSubmissions();
+    if (!submissions[index]) return;
+    if (!confirm("Delete this student's record?")) return;
+    submissions.splice(index, 1);
+    saveSubmissions(submissions);
+    renderSubmissions();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderSubmissions();
+
+    const tbody = document.querySelector("#submissions-table tbody");
+    tbody.addEventListener("click", (e) => {
+      const row = e.target.closest("tr");
+      if (!row) return;
+      const index = Number(row.dataset.index);
+
+      if (e.target.textContent === "Edit") {
+        editSubmission(index);
+      } else if (e.target.textContent === "Delete") {
+        deleteSubmission(index);
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
